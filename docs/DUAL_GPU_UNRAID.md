@@ -1,4 +1,4 @@
-# Qwen4 on two older NVIDIA cards (Unraid, Docker)
+# Qwen4-35B-A3B Compact and Balanced split over two older NVIDIA cards: GTX 1660, RTX 20xx and RTX 30xx, mixed (Unraid, Docker)
 
 This fork runs **Qwen4-35B-A3B** (Compact, Balanced or Ultra) split over **two NVIDIA cards**, in Docker, on a home server.
 The released Strata runs these Qwen4 builds on **one** card and silently drops the second one. This fork's change
