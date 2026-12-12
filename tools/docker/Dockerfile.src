@@ -66,9 +66,12 @@ RUN set -e; \
           -DSTRATA_VISION_CUDA=ON -DSTRATA_PORTABLE=ON "-DCMAKE_CUDA_ARCHITECTURES=${real};${last}-virtual"; \
       /venv/bin/cmake --build build-vision --target strata-vision -j "$(nproc)"; \
     fi
+# The engine build leaves a RUNPATH to this image's CUDA folder and package_engine.py refuses that (tools/packaging/elf_check.py):
+# patchelf points the staged program at its own folder ($ORIGIN), where collect_libs.py puts the CUDA libraries.
 RUN set -e; \
     mkdir -p /stage /engine /shapes; \
     cp build/strata /stage/; \
+    /venv/bin/pip install -q patchelf && /venv/bin/patchelf --set-rpath '$ORIGIN' /stage/strata; \
     [ -f build/libstrata_kq.so ] && cp build/libstrata_kq.so /stage/ || true; \
     [ -f build-vision/bin/strata-vision ] && cp build-vision/bin/strata-vision /stage/ || true; \
     ver="${ENGINE_VERSION:-$(sed -n 's/^[[:space:]]*project([^)]*VERSION[[:space:]]*\([0-9][0-9.]*\).*/\1/p' engine/CMakeLists.txt | head -1)}"; \

@@ -25,6 +25,11 @@
 
 **Free, open source, and yours to run.** Use Strata on your desktop or with your favorite coding tools. No account needed.
 
+> **This fork: Qwen4 on two older NVIDIA cards.** Qwen4-35B-A3B split over two GTX 16 / RTX 20 / RTX 30 cards
+> (6 to 12 GB each, mixed is fine), in Docker on an Unraid server. Tested on two GTX 1660 SUPER: decode 35 to 37 tok/s,
+> prefill about 86 tok/s. Setup, the one-command build script, the API key, tests and results:
+> **[docs/DUAL_GPU_UNRAID.md](docs/DUAL_GPU_UNRAID.md)**.
+
 ## Models
 
 We recommend **ISTA-DASLab first**, then **Unsloth** and other providers, where a compatible model fits.
