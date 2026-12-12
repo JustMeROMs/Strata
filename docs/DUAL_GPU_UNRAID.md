@@ -5,12 +5,16 @@ The released Strata runs these Qwen4 builds on **one** card and silently drops t
 (commit `0673706`, [#8565](https://github.com/Niko1221/Strata/issues/8565)) moves them to Strata's main engine, which splits
 the model's layers over the cards. If that cannot be done, Strata stays on one card and says why in one line.
 
+![Strata's Monitor tab: Qwen4-35B-A3B Compact on two GTX 1660 SUPER](media/dual-gpu-monitor.png)
+
+<sub>Strata's Monitor tab on the test server: both cards in use (5.4 + 5.3 GB), decode 37.5 tok/s, prefill 79 tok/s, 77% of prompt tokens from the cache.</sub>
+
 > **Status: experimental.** Measured on one server (two GTX 1660 SUPER, below). Other cards in the table are built for,
 > not tested. Read [Known limits](#known-limits) before you rely on it.
 
 > **On this page:** [Models](#which-models) · [Cards](#which-cards) · [Where it runs](#where-it-runs) · [Quick start](#quick-start-one-command) ·
-> [Step by step](#step-by-step) · [The API key](#the-api-key) · [Tests to run](#tests-to-run) · [Results](#measured-results) ·
-> [Troubleshooting](#troubleshooting) · [Known limits](#known-limits)
+> [Step by step](#step-by-step) · [The dashboard](#open-the-strata-dashboard) · [The API key](#the-api-key) · [Tests to run](#tests-to-run) · [Results](#measured-results) ·
+> [Troubleshooting](#troubleshooting) · [Known limits](#known-limits) · [License](#license-and-credits)
 
 ## Which models
 
@@ -152,6 +156,31 @@ nvidia-smi --query-gpu=index,name,memory.used,memory.total --format=csv
 
 The log says port 8080: that is inside the container. From your network it is the port you published (8085).
 
+## Open the Strata dashboard
+
+Strata's own web page is the dashboard: chat with the model and watch it work. It runs in the container, nothing to install.
+
+1. On any computer on your network, open **`http://<server-ip>:8085`** (the server's address, for example
+   `http://192.168.0.10:8085`; the Unraid web page shows it). Use the port you published if you changed it.
+2. Click **About**, then **Settings**, and paste the **API key** ([below](#the-api-key)). Until then the page says
+   "API key needed" or "Connecting…".
+3. The tabs:
+   - **Chat**: talk to the model. **Chat settings** has Thinking, temperature and the other options.
+   - **Monitor**: the live numbers. **Speed** (decode and prefill tok/s), **VRAM** per card, **GPU load**, **PCIe** slot
+     width per card, **Recent requests** (one row per request: prompt, reused, output, prefill and decode tok/s, VRAM hit
+     rate, duration) and **Conversation cache** (how much of each prompt came from the cache).
+   - **About**: version, settings and the key.
+
+The same numbers in the terminal, without a browser:
+
+```sh
+docker exec -it strata-q4 strata monitor          # live; q leaves it, the server keeps running
+docker exec strata-q4 strata monitor --once       # one snapshot
+```
+
+The page is served on your network only. To reach it from outside your home, use a VPN such as Tailscale or WireGuard
+rather than opening the port on your router; anyone with the address and the key can use the model.
+
 ## The API key
 
 Every request needs the key, sent as `Authorization: Bearer <key>`. Only `GET /health` answers without one.
@@ -217,8 +246,11 @@ architectures `75;86`), Qwen4-35B-A3B **Compact**, 128K context, KV int8, MTP dr
 | 3. Big paste, cold | 3,469 | **86 tok/s** | 40.3 s | 1,637 tokens | 36.9 tok/s |
 | 4. Paste on top | 588 (3,547 from cache) | 74 tok/s | 7.9 s | 205 tokens | 35.1 tok/s |
 | 2. Follow-up | 199 (4,131 from cache) | 58 tok/s | 3.5 s | 780 tokens | 36.5 tok/s |
+| More chat in the same session | 264 (4,326 from cache) | 58 tok/s | about 5 s | 1,496 tokens | 36.1 tok/s |
+| More chat in the same session | 1,386 (4,586 from cache) | 80 tok/s | about 17 s | 1,566 tokens | 35.8 tok/s |
+| More chat in the same session | 606 (5,968 from cache) | 75 tok/s | about 8 s | 7,337 tokens | **39.6 tok/s** |
 
-Across the run: expert reads served from the cards (`hit_rate`) **88 to 93%**; MTP drafts accepted 441 of 803 (55%);
+Across the run (8 requests): 22,640 prompt tokens came from the cache (77%, as the Monitor counts it); expert reads served from the cards (`hit_rate`) **88 to 95%**; MTP drafts accepted 441 of 803 (55%, first 5 requests);
 VRAM 5.4 + 5.3 GB of 12 GB; system RAM used about 18 GB.
 
 **Before, on the same server** (released Strata 0.1.73, Qwen3.8-Flash-Next IQ2_XS, the same two cards with the second
@@ -226,7 +258,7 @@ card as an expert-cache helper, from a day of Hermes Agent sessions): decode abo
 prefill about **55 to 100 tok/s**, expert hit rate **40 to 77%**, system RAM about 90 GB.
 
 These two are **not a like-for-like comparison**: a different model, and the earlier numbers came from Hermes sessions at
-50K to 85K tokens of context, which slows prefill. The decode gain held across every request. Prefill is still the slow
+50K to 85K tokens of context, which slows prefill. The decode gain held across every request (35.1 to 39.6 tok/s). Prefill is still the slow
 part on these cards: a cold 16.7K-token Hermes start would still take about 2.5 to 3 minutes.
 
 ## Troubleshooting
@@ -250,3 +282,14 @@ part on these cards: a cold 16.7K-token Hermes start would still take about 2.5 
 - New sessions of some agents (Hermes Agent) start with nothing from the cache, so each new session reads its whole
   system prompt again.
 - Built on this fork's source (`0673706` and later), not on a Strata release.
+
+## License and credits
+
+Strata is made by **[Niko1221 and the Strata contributors](https://github.com/Niko1221/Strata)** and released under the
+**[MIT License](../LICENSE)**. This fork keeps that license and every third-party notice unchanged (the
+[notices](../notices) folder, including the Qwen4-35B-A3B model's Apache-2.0 license). The two-card change, this guide and
+`tools/docker/unraid-q4-dual.sh` are released under the same MIT License.
+
+The model weights are not part of this repository: Strata downloads them on the first start, under their own licenses.
+To support the original project: [GitHub Sponsors](https://github.com/sponsors/Niko1221) or
+[Buy Me a Coffee](https://buymeacoffee.com/strataengine).

@@ -2,6 +2,7 @@
 # Build and start Strata with Qwen4-35B-A3B split over two NVIDIA cards, in Docker, from this source tree.
 # Written for an Unraid server; any Linux x86-64 host with Docker, the NVIDIA Container Toolkit and driver 580+ works the same way.
 # Guide: docs/DUAL_GPU_UNRAID.md
+# MIT License, the same as Strata (LICENSE in the repository root).
 #
 #   sh tools/docker/unraid-q4-dual.sh
 #
