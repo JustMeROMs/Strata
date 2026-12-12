@@ -8,9 +8,20 @@ the model's layers over the cards. If that cannot be done, Strata stays on one c
 > **Status: experimental.** Measured on one server (two GTX 1660 SUPER, below). Other cards in the table are built for,
 > not tested. Read [Known limits](#known-limits) before you rely on it.
 
-> **On this page:** [Cards](#which-cards) · [Where it runs](#where-it-runs) · [Quick start](#quick-start-one-command) ·
+> **On this page:** [Models](#which-models) · [Cards](#which-cards) · [Where it runs](#where-it-runs) · [Quick start](#quick-start-one-command) ·
 > [Step by step](#step-by-step) · [The API key](#the-api-key) · [Tests to run](#tests-to-run) · [Results](#measured-results) ·
 > [Troubleshooting](#troubleshooting) · [Known limits](#known-limits)
+
+## Which models
+
+| Qwen4-35B-A3B build | Expert weights | Status |
+| --- | ---: | --- |
+| **Compact** | 8.0 GB | **Tested** (results below) |
+| **Balanced** | 18.2 GB | Same build and steps (`MODEL=Balanced`), not tested yet. Strata makes it for a 24 GB card: on two 6 GB cards most of it runs from system RAM, so expect it to be slower than Compact; a 12 GB card plus a 6 GB card fits it better |
+| Ultra | 23.3 GB | Supported by the same code, not tested; needs more memory than these cards have |
+
+The expert sizes are Strata's own figures (`terminal/strata_control/qwen4_family.py`). Switching models needs no rebuild:
+change `MODEL` and start again; the new model downloads and is prepared once.
 
 ## Which cards
 
@@ -42,7 +53,7 @@ What to expect from each kind of card (from reading the engine source, not measu
 | Host | Status |
 | --- | --- |
 | **Unraid** with the Nvidia Driver plugin (driver 580.196.07) | **Tested** |
-| **Proxmox**: a Linux VM with both cards passed through, or an LXC container with the host's driver | Should work the same way (Docker inside), not tested |
+| **Proxmox**: a Linux VM with both cards passed through, or an LXC container with the host's driver | **Not tested yet.** It should work the same way (Docker inside the VM or container) |
 | Any other Linux x86-64 PC with Docker, the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) and driver 580+ | Should work, not tested |
 | Windows (native) | **No**: these are Linux programs. Windows needs its own build. |
 | Docker Desktop on Windows (WSL 2) | Not tested |
